@@ -448,8 +448,8 @@ class InvRequisitionController extends Controller
     }
 
     /**
-     * Which items each buyer + style has received (posted GRNs) — lets the
-     * Buyer Store requisition form list only that buyer's / style's items.
+     * Which items (and in which colours) each buyer + style has received (posted GRNs) — lets
+     * the Buyer Store requisition form list only that buyer's / style's items.
      * Same style identity as StockService::styleBalance().
      */
     private function styleItemRows(): array
@@ -460,8 +460,9 @@ class InvRequisitionController extends Controller
             ->where('g.status', 'posted')
             ->where(fn ($q) => $q->whereNotNull('g.buyer_id')->orWhereNotNull('g.msfl_style_id')->orWhereRaw("TRIM(COALESCE(g.style, '')) != ''"))
             ->distinct()
-            ->get(['g.buyer_id', 'g.msfl_style_id', DB::raw("TRIM(COALESCE(g.style, '')) as style"), 'gi.item_id'])
-            ->map(fn ($r) => ['b' => $r->buyer_id ? (int) $r->buyer_id : null, 'm' => $r->msfl_style_id ? (int) $r->msfl_style_id : null, 's' => mb_strtolower($r->style), 'i' => (int) $r->item_id])
+            ->get(['g.buyer_id', 'g.msfl_style_id', DB::raw("TRIM(COALESCE(g.style, '')) as style"), 'gi.item_id', 'gi.color_id'])
+            // c = colour received (null = none) — the form fills / asks for the line's colour from it.
+            ->map(fn ($r) => ['b' => $r->buyer_id ? (int) $r->buyer_id : null, 'm' => $r->msfl_style_id ? (int) $r->msfl_style_id : null, 's' => mb_strtolower($r->style), 'i' => (int) $r->item_id, 'c' => $r->color_id ? (int) $r->color_id : null])
             ->all();
     }
 

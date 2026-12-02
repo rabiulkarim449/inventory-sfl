@@ -359,9 +359,51 @@
             }
         });
 
+        // Colour from what the style received: one colour = filled in; several = must pick one of
+        // them (only those listed); none = left optional. The server checks the same.
+        // Every colour by id, inactive ones too: an old GRN may carry a colour since switched off.
+        const colorNames = @json((object) \Illuminate\Support\Facades\DB::table('inv_colors')->pluck('name', 'id')->all());
+        function applyStyleColor(row, itemChanged) {
+            const itemSelect = row.querySelector('select[name$="[item_id]"]');
+            const colorSelect = row.querySelector('select[name$="[color_id]"]');
+            if (!itemSelect || !colorSelect || colorSelect.disabled) { return; }
+            const ctx = context();
+            let colors = [];
+            if (itemSelect.value && fromBuyerStore() && ctx.picked) {
+                (rowsByItem[itemSelect.value] || []).forEach(function (r) {
+                    if (r.c !== null && matches(r, ctx) && colors.indexOf(String(r.c)) === -1) { colors.push(String(r.c)); }
+                });
+            }
+            colors.forEach(function (id) {
+                if (!colorSelect.querySelector('option[value="' + id + '"]')) {
+                    colorSelect.add(new Option(colorNames[id] || ('#' + id), id));
+                }
+            });
+            // A new item with several colours: the user picks, nothing carried over from the last item.
+            if (itemChanged && colors.length > 1) { colorSelect.value = ''; }
+            const all = Array.from(colorSelect.options).filter(function (o) { return o.value; });
+            all.forEach(function (o) { o.hidden = colors.length > 0 && colors.indexOf(o.value) === -1; o.disabled = o.hidden; });
+            if (colors.length && colors.indexOf(colorSelect.value) === -1) { colorSelect.value = ''; }
+            if (colors.length === 1 && !colorSelect.value) {
+                colorSelect.value = colors[0];
+                $(colorSelect).trigger('change');
+            }
+            colorSelect.required = colors.length > 1;
+        }
+        function applyAllStyleColors() {
+            document.querySelectorAll('#reqRowsBody tr').forEach(applyStyleColor);
+        }
+        // After line-items-script has shown / hidden the row's pickers for the new item.
+        $(document).on('change', '#reqRowsBody select[name$="[item_id]"]', function () {
+            const row = this.closest('tr');
+            setTimeout(function () { applyStyleColor(row, true); }, 0);
+        });
+        $(document).on('change', '#reqStore', function () { setTimeout(applyAllStyleColors, 0); });
+        $(applyAllStyleColors);
+
         $(document).on('change', '[name="buyer_id"], [name="style"], [name="msfl_buyer_id"], [name="msfl_style_id"]', function () {
             // After the Merchandising script has rebuilt the Style list for a new buyer.
-            setTimeout(function () { if (window.invRefilterLineItems) { window.invRefilterLineItems(); } }, 0);
+            setTimeout(function () { if (window.invRefilterLineItems) { window.invRefilterLineItems(); } applyAllStyleColors(); }, 0);
         });
     })();
 </script>

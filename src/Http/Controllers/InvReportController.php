@@ -426,6 +426,12 @@ class InvReportController extends Controller
             ->get()
             ->groupBy(fn ($row) => $row->buyer_id . '|' . $row->style . '|' . $row->item_id);
 
+        // Colours / sizes each item was received in (per buyer + style). An issue line with no
+        // colour / size counts toward the received line when the item came in one colour / size
+        // only — with several it can't be told apart, so it isn't counted twice.
+        $variants = $receivedTotals->groupBy(fn ($row) => $row->buyer_id . '|' . $row->style . '|' . $row->item_id)
+            ->map(fn ($g) => ['colors' => $g->pluck('color_id')->unique()->count(), 'sizes' => $g->pluck('size_id')->unique()->count()]);
+
         $rows = $lines->values();
         foreach ($rows as $line) {
             // Keyed down to the variant (color/size) — each row is one
@@ -436,9 +442,12 @@ class InvReportController extends Controller
             // A blank color/size on the received line means "any" — e.g.
             // the SFL-SL-1xx labels have a separate item code per size, so
             // their GRN carries no size_id while the challan still picks one.
-            $line->item_total_issued = (float) collect($issuedTotals[($line->grn->buyer_id ?? '') . '|' . ($line->grn->style ?? '') . '|' . $line->item_id] ?? [])
-                ->filter(fn ($row) => ($line->color_id === null || $row->color_id == $line->color_id)
-                    && ($line->size_id === null || $row->size_id == $line->size_id))
+            $itemKey = ($line->grn->buyer_id ?? '') . '|' . ($line->grn->style ?? '') . '|' . $line->item_id;
+            $oneColor = ($variants[$itemKey]['colors'] ?? 1) <= 1;
+            $oneSize = ($variants[$itemKey]['sizes'] ?? 1) <= 1;
+            $line->item_total_issued = (float) collect($issuedTotals[$itemKey] ?? [])
+                ->filter(fn ($row) => ($line->color_id === null || $row->color_id == $line->color_id || ($row->color_id === null && $oneColor))
+                    && ($line->size_id === null || $row->size_id == $line->size_id || ($row->size_id === null && $oneSize)))
                 ->sum('total_qty');
             $line->item_balance = $line->item_total_received - $line->item_total_issued;
         }

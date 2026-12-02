@@ -86,6 +86,9 @@ class InvRequisitionRequest extends FormRequest
             $this->validateItemStores($v, $this->integer('store_id') ?: null, $this->route('requisition')?->items->pluck('item_id') ?? []);
 
             if ($v->errors()->isEmpty()) {
+                $this->validateStyleColors($v);
+            }
+            if ($v->errors()->isEmpty()) {
                 $this->validateAgainstStock($v);
             }
 
@@ -140,18 +143,7 @@ class InvRequisitionRequest extends FormRequest
         }
 
         // Buyer Store: the style (buyer + style) must also have it.
-        $style = null;
-        if ($this->fromBuyerStore()) {
-            $link = app(MerchandisingLink::class);
-            $merStyleId = $this->integer('msfl_style_id') ?: null;
-            $style = $this->usesMerchandising()
-                ? [
-                    'buyer_id' => $this->integer('msfl_buyer_id') ? $link->inventoryBuyerId($this->integer('msfl_buyer_id')) : null,
-                    'style'    => $merStyleId ? $link->styleNo($merStyleId) : ($this->input('style') ?: null),
-                    'mer'      => $merStyleId,
-                ]
-                : ['buyer_id' => $this->integer('buyer_id') ?: null, 'style' => $this->input('style'), 'mer' => null];
-        }
+        $style = $this->buyerStyle();
 
         foreach ($wanted as $w) {
             if ($style) {
@@ -171,6 +163,57 @@ class InvRequisitionRequest extends FormRequest
                     "items.{$w['index']}.requested_qty",
                     "\"{$w['item']->item_code} — {$w['item']->item_name}\": you asked for " . inv_qty($w['qty']) . ', but only ' . inv_qty(max($available, 0)) . ' is available in this store (current stock minus already-approved requisitions).'
                 );
+            }
+        }
+    }
+
+    /** Buyer Store requisition: the buyer + style its stock is drawn from (null for a General Store). */
+    private function buyerStyle(): ?array
+    {
+        if (! $this->fromBuyerStore()) {
+            return null;
+        }
+        if ($this->usesMerchandising()) {
+            $link = app(MerchandisingLink::class);
+            $merStyleId = $this->integer('msfl_style_id') ?: null;
+
+            return [
+                'buyer_id' => $this->integer('msfl_buyer_id') ? $link->inventoryBuyerId($this->integer('msfl_buyer_id')) : null,
+                'style'    => $merStyleId ? $link->styleNo($merStyleId) : ($this->input('style') ?: null),
+                'mer'      => $merStyleId,
+            ];
+        }
+
+        return ['buyer_id' => $this->integer('buyer_id') ?: null, 'style' => $this->input('style'), 'mer' => null];
+    }
+
+    /**
+     * Buyer Store: when the style received an item in more than one colour, the line must say
+     * which one (else its issue can't be told apart in stock and the Buyer & Style report), and
+     * a colour the style never received can't be asked for.
+     */
+    private function validateStyleColors(Validator $v): void
+    {
+        $style = $this->buyerStyle();
+        if (! $style) {
+            return;
+        }
+        $stock = app(StockService::class);
+        $names = \Illuminate\Support\Facades\DB::table('inv_colors')->pluck('name', 'id'); // deleted colours too: old GRNs may carry one
+
+        foreach ((array) $this->input('items', []) as $index => $line) {
+            $item = InvItem::find($line['item_id'] ?? null);
+            if (! $item || $item->color_id) {
+                continue; // an item with its own fixed colour has no picker
+            }
+            $colors = collect($stock->styleVariants($item->id, $style['buyer_id'], $style['style'], $style['mer'])['colors'])->filter()->values();
+            $picked = ! empty($line['color_id']) ? (int) $line['color_id'] : null;
+            $list = $colors->map(fn ($id) => $names[$id] ?? $id)->implode(', ');
+
+            if ($picked === null && $colors->count() > 1) {
+                $v->errors()->add("items.{$index}.color_id", "\"{$item->item_code}\": style " . ($style['style'] ?: '(no style)') . " received it in {$list} — pick the colour.");
+            } elseif ($picked !== null && $colors->isNotEmpty() && ! $colors->contains($picked)) {
+                $v->errors()->add("items.{$index}.color_id", "\"{$item->item_code}\": style " . ($style['style'] ?: '(no style)') . " received it only in {$list}.");
             }
         }
     }

@@ -258,23 +258,23 @@ class StockService
     {
         [$colorId, $sizeId] = $this->lookupVariant($itemId, $colorId, $sizeId);
         $style = trim((string) $style);
-        $sameStyle = function ($q, string $t) use ($buyerId, $style, $merStyleId) {
-            $q->where(function ($w) use ($t, $buyerId, $style, $merStyleId) {
-                if ($merStyleId) {
-                    $w->where("{$t}.msfl_style_id", $merStyleId);
-                }
-                $w->orWhere(function ($old) use ($t, $buyerId, $style, $merStyleId) {
-                    if ($merStyleId) {
-                        $old->whereNull("{$t}.msfl_style_id");
-                    }
-                    $buyerId === null ? $old->whereNull("{$t}.buyer_id") : $old->where("{$t}.buyer_id", $buyerId);
-                    $old->whereRaw("TRIM(COALESCE({$t}.style, '')) = ?", [$style]);
-                });
-            });
-        };
+        $sameStyle = $this->sameStyleScope($buyerId, $style, $merStyleId);
         $variant = function ($q, string $t) use ($colorId, $sizeId) {
             $q->when($colorId !== null, fn ($w) => $w->where("{$t}.color_id", $colorId))
                 ->when($sizeId !== null, fn ($w) => $w->where("{$t}.size_id", $sizeId));
+        };
+        // Issued side: a challan line with no colour / size is this colour's / size's when the
+        // style received the item in that one colour / size only (as the Buyer & Style report).
+        $seenVariants = $this->styleVariants($itemId, $buyerId, $style, $merStyleId);
+        $issuedVariant = function ($q, string $t) use ($colorId, $sizeId, $seenVariants) {
+            foreach (['color_id' => [$colorId, $seenVariants['colors']], 'size_id' => [$sizeId, $seenVariants['sizes']]] as $col => [$id, $seen]) {
+                if ($id === null) {
+                    continue;
+                }
+                count($seen) <= 1
+                    ? $q->where(fn ($w) => $w->where("{$t}.{$col}", $id)->orWhereNull("{$t}.{$col}"))
+                    : $q->where("{$t}.{$col}", $id);
+            }
         };
 
         $received = (float) DB::table('inv_grn_items as gi')
@@ -293,11 +293,51 @@ class StockService
             ->whereNull('i.deleted_at')
             ->where('ii.item_id', $itemId)
             ->when($excludeIssueId, fn ($q) => $q->where('i.id', '!=', $excludeIssueId))
-            ->tap(fn ($q) => $variant($q, 'ii'))
+            ->tap(fn ($q) => $issuedVariant($q, 'ii'))
             ->tap(fn ($q) => $sameStyle($q, 'i'))
             ->sum(DB::raw('ii.issued_qty - COALESCE(rtn.qty, 0)'));
 
         return ['received' => $received, 'issued' => $issued, 'balance' => $received - $issued];
+    }
+
+    /**
+     * Colours and sizes (ids; null = none given) this item was received in under a buyer + style
+     * (posted GRNs) — tells the requisition form whether a colour has to be picked.
+     *
+     * @return array{colors: array<int, ?int>, sizes: array<int, ?int>}
+     */
+    public function styleVariants(int $itemId, ?int $buyerId, ?string $style, ?int $merStyleId): array
+    {
+        $rows = DB::table('inv_grn_items as gi')
+            ->join('inv_grns as g', 'g.id', '=', 'gi.grn_id')
+            ->whereNull('g.deleted_at')
+            ->where('g.status', 'posted')
+            ->where('gi.item_id', $itemId)
+            ->tap(fn ($q) => $this->sameStyleScope($buyerId, trim((string) $style), $merStyleId)($q, 'g'))
+            ->distinct()
+            ->get(['gi.color_id', 'gi.size_id']);
+        $ids = fn ($col) => $rows->pluck($col)->map(fn ($v) => $v === null ? null : (int) $v)->unique()->values()->all();
+
+        return ['colors' => $ids('color_id'), 'sizes' => $ids('size_id')];
+    }
+
+    /** The "same style" condition on a GRN / challan header ($t = its table alias). */
+    private function sameStyleScope(?int $buyerId, string $style, ?int $merStyleId): \Closure
+    {
+        return function ($q, string $t) use ($buyerId, $style, $merStyleId) {
+            $q->where(function ($w) use ($t, $buyerId, $style, $merStyleId) {
+                if ($merStyleId) {
+                    $w->where("{$t}.msfl_style_id", $merStyleId);
+                }
+                $w->orWhere(function ($old) use ($t, $buyerId, $style, $merStyleId) {
+                    if ($merStyleId) {
+                        $old->whereNull("{$t}.msfl_style_id");
+                    }
+                    $buyerId === null ? $old->whereNull("{$t}.buyer_id") : $old->where("{$t}.buyer_id", $buyerId);
+                    $old->whereRaw("TRIM(COALESCE({$t}.style, '')) = ?", [$style]);
+                });
+            });
+        };
     }
 
     /**
