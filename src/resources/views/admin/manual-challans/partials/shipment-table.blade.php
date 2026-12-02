@@ -37,7 +37,8 @@
                 <td>{{ $item->unit }}</td>
                 @if($hanger)<td>{{ $n($item->hanger) }}</td>@endif
                 @if($carton)<td>{{ $n($item->carton) }}</td>@endif
-                <td class="text-left">{{ $item->remarks }}</td>
+                {{-- The printed challan leaves Remarks blank (written by hand); the View page shows them. --}}
+                <td class="text-left">{{ empty($blankRemarks) ? $item->remarks : '' }}</td>
             </tr>
         @endforeach
         @for($i = $challan->items->count(); $i < ($minRows ?? 0); $i++)
