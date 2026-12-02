@@ -4,8 +4,8 @@
 <tr>
     <td class="text-center" data-sl></td>
     <td><input type="text" name="{{ $n }}[description]" class="form-control form-control-sm" value="{{ $line['description'] ?? '' }}" maxlength="255"></td>
-    <td><input type="text" name="{{ $n }}[po_no]" class="form-control form-control-sm" value="{{ $line['po_no'] ?? '' }}" maxlength="100"></td>
-    <td><input type="text" name="{{ $n }}[style]" class="form-control form-control-sm" value="{{ $line['style'] ?? '' }}" maxlength="100"></td>
+    <td><input type="text" name="{{ $n }}[po_no]" class="form-control form-control-sm" style="min-width:90px" value="{{ $line['po_no'] ?? '' }}" maxlength="100"></td>
+    <td><input type="text" name="{{ $n }}[style]" class="form-control form-control-sm" style="min-width:170px" value="{{ $line['style'] ?? '' }}" maxlength="100"></td>
     <td><input type="text" name="{{ $n }}[color]" class="form-control form-control-sm" value="{{ $line['color'] ?? '' }}" maxlength="100"></td>
     @foreach(\ME\SflInventory\Support\ManualChallanTypes::SIZES as $size)
         @php $live = in_array($size, $on, true); $v = $live ? ($line['sizes'][$size] ?? '') : ''; @endphp

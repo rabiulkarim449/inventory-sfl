@@ -78,6 +78,10 @@
                             <label class="col-sm-3 col-form-label col-form-label-sm">Contact No</label>
                             <div class="col-sm-9"><input type="text" name="to_contact" class="form-control form-control-sm" value="{{ old('to_contact', $challan->to_contact) }}" maxlength="100"></div>
                         </div>
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label col-form-label-sm">Buyer</label>
+                            <div class="col-sm-9"><input type="text" name="buyer_name" class="form-control form-control-sm" value="{{ old('buyer_name', $challan->buyer_name) }}" maxlength="255"></div>
+                        </div>
                     </div>
                     <div class="col-lg-4 offset-lg-1">
                         <div class="form-group row mb-2">

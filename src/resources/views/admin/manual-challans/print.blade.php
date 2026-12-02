@@ -63,6 +63,7 @@
         <div class="row"><div class="lbl">To</div><div>: {{ $challan->to_name }}</div></div>
         <div class="row"><div class="lbl">Address</div><div>: {{ $challan->to_address }}</div></div>
         <div class="row"><div class="lbl">Contact No</div><div>: {{ $challan->to_contact }}</div></div>
+        @if($challan->buyer_name)<div class="row"><div class="lbl">Buyer</div><div>: {{ $challan->buyer_name }}</div></div>@endif
     </div>
     <div class="text-right">
         <div><strong>Date:</strong> {{ $challan->challan_date->format('d.m.y') }}</div>

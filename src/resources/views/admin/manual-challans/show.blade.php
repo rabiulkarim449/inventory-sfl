@@ -40,6 +40,7 @@
                 <dt class="col-sm-2">To</dt><dd class="col-sm-4">{{ $challan->to_name }}</dd>
                 <dt class="col-sm-2">Contact No</dt><dd class="col-sm-4">{{ $challan->to_contact ?: '—' }}</dd>
                 <dt class="col-sm-2">Address</dt><dd class="col-sm-4">{{ $challan->to_address ?: '—' }}</dd>
+                <dt class="col-sm-2">Buyer</dt><dd class="col-sm-4">{{ $challan->buyer_name ?: '—' }}</dd>
                 <dt class="col-sm-2">Vehicle No</dt><dd class="col-sm-4">{{ $challan->vehicle_no ?: '—' }}</dd>
                 <dt class="col-sm-2">Receiver Name</dt><dd class="col-sm-4">{{ $challan->receiver_name ?: '—' }}</dd>
                 <dt class="col-sm-2">Receiver Contact</dt><dd class="col-sm-4">{{ $challan->receiver_contact ?: '—' }}</dd>
