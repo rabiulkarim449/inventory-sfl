@@ -29,21 +29,19 @@
 
 @push('js')
 <script>
-// Item code: a category with a code series (Masters → Item Categories) fills in its next code;
-// a buyer item, or a code the user typed, is left alone. The server takes the next free number on save.
+// Item code: a category with a code series (Masters → Item Categories) fills in its next code (buyer
+// items too); a code the user typed is left alone. The server takes the next free number on save.
 $(function () {
     var $form = $('form[action="{{ route('inventory.items.store') }}"]');
     var $code = $form.find('[name=item_code]'), $auto = $form.find('[name=item_code_auto]'), $cat = $form.find('[name=category_id]');
-    var $buyers = $form.find('[name="buyer_ids[]"], [name="msfl_buyer_ids[]"]'), $hint = $('#itemCodeHint');
+    var $hint = $('#itemCodeHint');
     var defaultHint = $hint.text(), seq = 0;
     var isAuto = function () { return $code.val() === '' || $code.val() === $auto.val(); };
-    var hasBuyer = function () { return ($buyers.val() || []).length > 0; };
     function refresh() {
         if (!isAuto()) return;
         var mine = ++seq;
-        if (hasBuyer() || !$cat.val()) {
-            $code.val(''); $auto.val('');
-            $hint.text(hasBuyer() ? 'Buyer item — type the item code yourself.' : defaultHint);
+        if (!$cat.val()) {
+            $code.val(''); $auto.val(''); $hint.text(defaultHint);
             return;
         }
         $.getJSON('{{ route('inventory.items.next-code') }}', { category_id: $cat.val() }, function (r) {
@@ -53,7 +51,6 @@ $(function () {
         });
     }
     $cat.on('change', refresh);
-    $buyers.on('change', refresh);
     if ($cat.val() && $code.val() === '') refresh();
 });
 </script>

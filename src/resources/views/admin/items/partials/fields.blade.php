@@ -15,7 +15,7 @@
         <input type="text" name="item_code" class="form-control form-control-sm" value="{{ old('item_code', $item->item_code ?? '') }}" placeholder="e.g. SFL-SW-090" required>
         @if($isNewItem)
             <input type="hidden" name="item_code_auto" value="{{ old('item_code_auto') }}">
-            <div class="form-text" id="itemCodeHint">Picking a category that has a code series fills this in by itself (you can still change it). Buyer items: type the code.</div>
+            <div class="form-text" id="itemCodeHint">Picking a category that has a code series fills this in by itself (you can still change it).</div>
         @endif
     </div>
     <div class="col-md-3 mb-3">
