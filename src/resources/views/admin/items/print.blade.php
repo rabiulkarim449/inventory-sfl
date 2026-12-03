@@ -26,7 +26,7 @@
     <table class="table table-bordered table-sm" style="font-size:11px; width:100%;">
         <thead>
             <tr>
-                <th>#</th><th>Code</th><th>Name</th><th>Brand</th><th>Category</th><th>Department</th><th>Supplier</th><th>Buyer</th>
+                <th>#</th><th>Category</th><th>Code</th><th>Name</th><th>Brand</th><th>Department</th><th>Supplier</th><th>Buyer</th>
                 <th>Unit</th><th>Type</th><th>Store</th><th style="text-align:right">Min Stock</th><th style="text-align:right">Current Stock</th><th>Status</th>
             </tr>
         </thead>
@@ -34,10 +34,10 @@
             @forelse($items as $item)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
+                    <td>{{ $item->category?->name }}</td>
                     <td>{{ $item->item_code }}</td>
                     <td>{{ $item->item_name }}</td>
                     <td>{{ $item->brand?->name }}</td>
-                    <td>{{ $item->category?->name }}</td>
                     <td>{{ $item->department?->name }}</td>
                     <td>{{ $item->supplier?->name }}</td>
                     <td>{{ $item->buyerNames() }}</td>

@@ -92,6 +92,7 @@ Route::middleware($route['middleware'] ?? ['web', 'auth'])
         Route::post('items/{item}/restore', [InvItemController::class, 'restore'])->name('items.restore')->withTrashed();
         Route::delete('items/{item}/force', [InvItemController::class, 'forceDestroy'])->name('items.force-destroy')->withTrashed();
         Route::post('items/{item}/generate-barcode', [InvItemController::class, 'generateBarcode'])->name('items.generate-barcode');
+        Route::get('items-next-code', [InvItemController::class, 'nextCode'])->name('items.next-code');
         Route::get('items-merge', [InvItemController::class, 'mergeForm'])->name('items.merge-form');
         Route::get('items-print', [InvItemController::class, 'print'])->name('items.print');
         Route::get('items-export', [InvItemController::class, 'export'])->name('items.export');

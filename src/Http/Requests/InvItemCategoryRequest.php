@@ -21,8 +21,15 @@ class InvItemCategoryRequest extends FormRequest
         return [
             'name'      => ['required', 'string', 'max:150'],
             'code'      => ['nullable', 'string', 'max:50'],
+            'item_code_prefix' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\-\/_.]+$/'],
+            'item_code_start'  => ['nullable', 'integer', 'min:1', 'max:99999999'],
             'parent_id' => ['nullable', 'integer', 'exists:inv_item_categories,id', Rule::notIn([$categoryId])],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['item_code_prefix.regex' => 'The item code prefix may only use letters, numbers and - / _ . (no spaces).'];
     }
 }

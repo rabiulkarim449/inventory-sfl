@@ -18,7 +18,7 @@ class InvItemCategory extends Model
 
     protected $table = 'inv_item_categories';
 
-    protected $fillable = ['name', 'code', 'parent_id', 'is_active', 'created_by'];
+    protected $fillable = ['name', 'code', 'item_code_prefix', 'item_code_start', 'parent_id', 'is_active', 'created_by'];
 
     protected $casts = [
         'is_active' => 'boolean',

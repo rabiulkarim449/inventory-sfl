@@ -112,7 +112,7 @@
                 <table class="table table-bordered table-sm align-middle">
                     <thead>
                         <tr>
-                            <th>#</th><th>Code</th><th>Name</th><th>Category</th><th>Department</th><th>Supplier</th><th>Buyer</th><th>Unit</th><th>Type</th><th>Store</th><th>Status</th>
+                            <th>#</th><th>Category</th><th>Code</th><th>Name</th><th>Department</th><th>Supplier</th><th>Buyer</th><th>Unit</th><th>Type</th><th>Store</th><th>Status</th>
                             @can('inv_barcode.use')
                                 <th>Barcode</th>
                             @endcan
@@ -123,6 +123,7 @@
                         @forelse($items as $item)
                             <tr>
                                 <td>{{ $loop->iteration + $items->firstItem() - 1 }}</td>
+                                <td>{{ $item->category?->name }}</td>
                                 <td>{{ $item->item_code }}</td>
                                 <td>
                                     {{ $item->item_name }}
@@ -131,7 +132,6 @@
                                         <br><small class="text-muted">{{ $item->brand->name }}</small>
                                     @endif
                                 </td>
-                                <td>{{ $item->category?->name }}</td>
                                 <td>{{ $item->department?->name ?? '—' }}</td>
                                 <td>{{ $item->supplier?->name ?? '—' }}</td>
                                 <td>{{ $item->buyerNames() ?: '—' }}</td>

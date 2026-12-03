@@ -1,16 +1,6 @@
 {{-- props: item (optional, for edit), categories, units, brands, colors, sizes, stores --}}
 <div class="row">
     <div class="col-md-3 mb-3">
-        <label class="form-label">Item Code <span class="text-danger">*</span></label>
-        <input type="text" name="item_code" class="form-control form-control-sm" value="{{ old('item_code', $item->item_code ?? '') }}" placeholder="e.g. SFL-SW-090" required>
-        <div class="form-text">Enter the item's code yourself — it is not auto-generated.</div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <label class="form-label">Item Name <span class="text-danger">*</span></label>
-        <input type="text" name="item_name" class="form-control form-control-sm" value="{{ old('item_name', $item->item_name ?? '') }}" required>
-    </div>
-
-    <div class="col-md-3 mb-3">
         <label class="form-label">Category <span class="text-danger">*</span></label>
         <select name="category_id" class="form-control form-control-sm inv-select2" required>
             <option value="">— Select —</option>
@@ -19,6 +9,20 @@
             @endforeach
         </select>
     </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Item Code <span class="text-danger">*</span></label>
+        @php $isNewItem = ! (isset($item) && $item->exists); @endphp
+        <input type="text" name="item_code" class="form-control form-control-sm" value="{{ old('item_code', $item->item_code ?? '') }}" placeholder="e.g. SFL-SW-090" required>
+        @if($isNewItem)
+            <input type="hidden" name="item_code_auto" value="{{ old('item_code_auto') }}">
+            <div class="form-text" id="itemCodeHint">Picking a category that has a code series fills this in by itself (you can still change it). Buyer items: type the code.</div>
+        @endif
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Item Name <span class="text-danger">*</span></label>
+        <input type="text" name="item_name" class="form-control form-control-sm" value="{{ old('item_name', $item->item_name ?? '') }}" required>
+    </div>
+
     <div class="col-md-3 mb-3">
         <label class="form-label">Department / Section</label>
         <select name="department_id" class="form-control form-control-sm inv-select2">

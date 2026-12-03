@@ -21,6 +21,7 @@ use ME\SflInventory\Models\InvSize;
 use ME\SflInventory\Models\InvStore;
 use ME\SflInventory\Models\InvSupplier;
 use ME\SflInventory\Models\InvUnit;
+use ME\SflInventory\Services\ItemCodeGenerator;
 use ME\SflInventory\Services\StockService;
 
 class InvItemController extends Controller
@@ -321,6 +322,14 @@ class InvItemController extends Controller
      * "user tar posondomoto product e barcode generate korte parbe" part —
      * small/loose items can be left off.
      */
+    /** Next item code of a category's code series (Add Item form); null when it has none. */
+    public function nextCode(Request $request, ItemCodeGenerator $codes): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('inv_item.add');
+
+        return response()->json(['code' => $codes->next($request->integer('category_id') ?: null)]);
+    }
+
     public function generateBarcode(InvItem $item): RedirectResponse
     {
         $this->authorize('inv_barcode.use');

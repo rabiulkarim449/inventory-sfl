@@ -55,6 +55,19 @@ class InvItemRequest extends FormRequest
                 $this->getInputSource()->remove($field);
             }
         }
+        // New item in a category with a code series: the code the form filled in (or none) becomes
+        // the series' next free code now, so two people adding at once don't collide. Buyer items
+        // and codes typed by hand are kept as typed.
+        if (! $item && empty($this->input('buyer_ids'))) {
+            $code = trim((string) $this->input('item_code'));
+            if ($code === '' || $code === (string) $this->input('item_code_auto')) {
+                $next = app(\ME\SflInventory\Services\ItemCodeGenerator::class)->next($this->integer('category_id') ?: null);
+                if ($next !== null) {
+                    $this->merge(['item_code' => $next]);
+                }
+            }
+        }
+
         if ($this->has('item_type') && ! $this->filled('item_type')) {
             $this->merge(['item_type' => 'raw_material']);
         }

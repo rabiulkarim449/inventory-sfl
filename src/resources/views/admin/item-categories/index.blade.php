@@ -54,6 +54,7 @@
                             <th>#</th>
                             <th>Name</th>
                             <th>Code</th>
+                            <th>Item Code Series</th>
                             <th>Parent</th>
                             <th>Status</th>
                             <th class="text-right">Actions</th>
@@ -65,6 +66,7 @@
                                 <td>{{ $loop->iteration + $categories->firstItem() - 1 }}</td>
                                 <td>{{ $category->name }}</td>
                                 <td>{{ $category->code }}</td>
+                                <td>{{ $category->item_code_prefix ? $category->item_code_prefix . str_pad((string) ($category->item_code_start ?: 1), max(3, strlen((string) ($category->item_code_start ?: 1))), '0', STR_PAD_LEFT) . ' …' : '—' }}</td>
                                 <td>{{ $category->parent?->name ?? '—' }}</td>
                                 <td>
                                     <span class="badge badge-{{ $category->is_active ? 'success' : 'secondary' }}">
@@ -96,6 +98,8 @@
                                             <dl class="row mb-0">
                                                 <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ $category->name }}</dd>
                                                 <dt class="col-sm-4">Code</dt><dd class="col-sm-8">{{ $category->code ?: '—' }}</dd>
+                                                <dt class="col-sm-4">Item Code Prefix</dt><dd class="col-sm-8">{{ $category->item_code_prefix ?: '—' }}</dd>
+                                                <dt class="col-sm-4">Start No</dt><dd class="col-sm-8">{{ $category->item_code_start ?: '—' }}</dd>
                                                 <dt class="col-sm-4">Parent Category</dt><dd class="col-sm-8">{{ $category->parent?->name ?? '—' }}</dd>
                                                 <dt class="col-sm-4">Status</dt>
                                                 <dd class="col-sm-8">
@@ -136,7 +140,7 @@
                             @endcan
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-muted">No categories found.</td>
+                                <td colspan="7" class="text-center text-muted">No categories found.</td>
                             </tr>
                         @endforelse
                     </tbody>
