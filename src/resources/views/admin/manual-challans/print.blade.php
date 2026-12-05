@@ -26,7 +26,7 @@
     .mc-page > tbody > tr > td, .mc-page > tfoot > tr > td { padding: 0; border: 0; }
     .mc-sign-space { display: none; }
     .mc-sign { display: flex; justify-content: space-between; margin-top: 60px; font-size: 12px; background: #fff; }
-    .mc-sign .box { width: 22.5%; text-align: center; }
+    .mc-sign .box { width: 28%; text-align: center; }
     .mc-sign .slot { height: 50px; display: flex; align-items: flex-end; justify-content: center; }
     .mc-sign .slot img { max-height: 48px; max-width: 100%; }
     .mc-sign .line { border-top: 1px solid #333; padding-top: 4px; font-weight: 600; }
@@ -94,10 +94,6 @@
     <div class="box">
         <div class="slot"></div>
         <div class="line">Prepared By - Warehouse Incharge</div>
-    </div>
-    <div class="box">
-        <div class="slot"></div>
-        <div class="line">Checked By</div>
     </div>
     <div class="box">
         <div class="slot">@if($challan->isApproved() && $challan->approver?->signature)<img src="{{ asset($challan->approver->signature) }}" alt="Signature">@endif</div>
