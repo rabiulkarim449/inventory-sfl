@@ -4,7 +4,7 @@
     <thead>
         <tr>
             <th>SL NO.</th>
-            <th>PO NO/<br>CHALLAN NO</th>
+            <th>PO NO/<br>STYLE NO</th>
             <th>DESCRIPTION OF ITEM</th>
             <th>ITEM CODE</th>
             <th>COLOR</th>

@@ -4,7 +4,7 @@
         <thead>
             <tr>
                 <th style="width:40px">SL</th>
-                <th>PO No / Challan No</th>
+                <th>PO No / Style No</th>
                 <th>Description of Item</th>
                 <th>Item Code</th>
                 <th>Color</th>
