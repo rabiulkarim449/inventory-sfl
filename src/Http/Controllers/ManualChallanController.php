@@ -80,6 +80,7 @@ class ManualChallanController extends Controller
                         'vehicle_no' => $data['vehicle_no'] ?? null,
                         'receiver_name' => $data['receiver_name'] ?? null,
                         'receiver_contact' => $data['receiver_contact'] ?? null,
+                        'note' => $data['note'] ?? null,
                         'optional_columns' => $data['optional_columns'],
                         'status' => 'pending',
                         'created_by' => auth()->id(),
@@ -140,6 +141,7 @@ class ManualChallanController extends Controller
                 'vehicle_no' => $data['vehicle_no'] ?? null,
                 'receiver_name' => $data['receiver_name'] ?? null,
                 'receiver_contact' => $data['receiver_contact'] ?? null,
+                'note' => $data['note'] ?? null,
                 'optional_columns' => $data['optional_columns'],
             ]);
             $this->saveItems($challan, $data['items']);
@@ -294,6 +296,7 @@ class ManualChallanController extends Controller
             'vehicle_no' => ['nullable', 'string', 'max:100'],
             'receiver_name' => ['nullable', 'string', 'max:255'],
             'receiver_contact' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:1000'],
             'optional_columns' => ['nullable', 'array'],
             'optional_columns.*' => ['string'],
             'items' => ['required', 'array'],

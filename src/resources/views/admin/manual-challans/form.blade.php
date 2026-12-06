@@ -121,6 +121,13 @@
                             <label class="col-sm-3 col-form-label col-form-label-sm">Receiver Contact</label>
                             <div class="col-sm-9"><input type="text" name="receiver_contact" class="form-control form-control-sm" value="{{ old('receiver_contact', $challan->receiver_contact) }}" maxlength="100"></div>
                         </div>
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label col-form-label-sm">Note</label>
+                            <div class="col-sm-9">
+                                <textarea name="note" class="form-control form-control-sm" rows="2" maxlength="1000">{{ old('note', $challan->note) }}</textarea>
+                                <small class="text-muted">Printed under the item table (only when filled).</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

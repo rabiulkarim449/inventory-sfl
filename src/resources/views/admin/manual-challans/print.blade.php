@@ -22,6 +22,7 @@
     .mc-table td.text-right { text-align: right; }
     .mc-table tfoot td { font-weight: 700; }
     .mc-note { margin-top: 8px; font-size: 12px; }
+    .mc-remark { margin-top: 6px; font-size: 12px; white-space: pre-line; }
     .mc-page { width: 100%; border-collapse: collapse; }
     .mc-page > tbody > tr > td, .mc-page > tfoot > tr > td { padding: 0; border: 0; }
     .mc-sign-space { display: none; }
@@ -77,6 +78,7 @@
 <table class="mc-page">
     <tbody><tr><td>
         @include('sfl-inventory::admin.manual-challans.partials.' . $type . '-table', ['class' => 'mc-table', 'minRows' => 10])
+        @if($challan->note)<div class="mc-remark"><strong>Note:</strong> {{ $challan->note }}</div>@endif
         <div class="mc-note">Received the above goods in good condition</div>
     </td></tr></tbody>
     <tfoot><tr><td><div class="mc-sign-space"></div></td></tr></tfoot>
