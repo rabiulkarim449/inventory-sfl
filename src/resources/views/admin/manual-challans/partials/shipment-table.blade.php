@@ -7,9 +7,6 @@
     $cols = 5 + count($sizes) + 2 + ($hanger ? 1 : 0) + ($carton ? 1 : 0) + 1;
     $n = fn ($v) => $v !== null && (float) $v ? inv_qty($v) : '';
     $unit = $challan->items->pluck('unit')->filter()->unique();
-    // Print: Remarks is one blank box down the whole body (no row lines), to write in by hand.
-    $mergeRemarks = ! empty($blankRemarks);
-    $bodyRows = max($challan->items->count(), $minRows ?? 0);
 @endphp
 <table class="{{ $class ?? 'table table-bordered table-sm' }}">
     <thead>
@@ -40,17 +37,12 @@
                 <td>{{ $item->unit }}</td>
                 @if($hanger)<td>{{ $n($item->hanger) }}</td>@endif
                 @if($carton)<td>{{ $n($item->carton) }}</td>@endif
-                @if(! $mergeRemarks)
-                    <td class="text-left">{{ $item->remarks }}</td>
-                @elseif($loop->first)
-                    <td rowspan="{{ $bodyRows }}"></td>
-                @endif
+                <td class="text-left">{{ $item->remarks }}</td>
             </tr>
         @endforeach
         @for($i = $challan->items->count(); $i < ($minRows ?? 0); $i++)
             <tr>
-                @for($c = 0; $c < $cols - ($mergeRemarks ? 1 : 0); $c++)<td>&nbsp;</td>@endfor
-                @if($mergeRemarks && $challan->items->isEmpty() && $i === 0)<td rowspan="{{ $bodyRows }}"></td>@endif
+                @for($c = 0; $c < $cols; $c++)<td>&nbsp;</td>@endfor
             </tr>
         @endfor
     </tbody>

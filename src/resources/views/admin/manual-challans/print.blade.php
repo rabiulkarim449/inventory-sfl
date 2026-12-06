@@ -76,7 +76,7 @@
 
 <table class="mc-page">
     <tbody><tr><td>
-        @include('sfl-inventory::admin.manual-challans.partials.' . $type . '-table', ['class' => 'mc-table', 'minRows' => 10, 'blankRemarks' => true])
+        @include('sfl-inventory::admin.manual-challans.partials.' . $type . '-table', ['class' => 'mc-table', 'minRows' => 10])
         <div class="mc-note">Received the above goods in good condition</div>
     </td></tr></tbody>
     <tfoot><tr><td><div class="mc-sign-space"></div></td></tr></tfoot>
