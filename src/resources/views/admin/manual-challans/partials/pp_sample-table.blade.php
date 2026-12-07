@@ -4,8 +4,8 @@
     <thead>
         <tr>
             <th>SL NO.</th>
-            <th>PO NUMBER</th>
-            <th>ITEM CODE</th>
+            <th>PO NUMBER /<br>STYLE</th>
+            <th>DESCRIPTION OF ITEM</th>
             <th>SAMPLE OF<br>BUYER</th>
             <th>PP SAMPLE<br>FROM SFL</th>
             <th>SIZE</th>
@@ -18,7 +18,7 @@
             <tr>
                 <td>{{ $loop->iteration }}</td>
                 <td>{{ $item->po_no }}</td>
-                <td>{{ $item->item_code }}</td>
+                <td class="text-left">{{ $item->description ?: $item->item_code }}</td>
                 <td>{{ $q($item->buyer_sample_qty) }}</td>
                 <td>{{ $q($item->sfl_sample_qty) }}</td>
                 <td>{{ $item->size }}</td>

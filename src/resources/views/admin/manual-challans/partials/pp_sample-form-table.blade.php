@@ -4,8 +4,8 @@
         <thead>
             <tr>
                 <th style="width:40px">SL</th>
-                <th>PO Number</th>
-                <th>Item Code</th>
+                <th>PO Number / Style</th>
+                <th>Description of Item</th>
                 <th>Sample of Buyer</th>
                 <th>PP Sample from SFL</th>
                 <th>Size</th>
