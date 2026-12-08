@@ -110,6 +110,10 @@ return [
             'label' => 'Manual Closing Summary',
             'permissions' => $crud + ['print' => 'Print'],
         ],
+        'inv_mc_size' => [
+            'label' => 'Manual Challan Size',
+            'permissions' => ['list' => 'List', 'add' => 'Create', 'edit' => 'Edit', 'delete' => 'Delete', 'all' => 'All'],
+        ],
         'inv_transfer' => [
             'label' => 'Internal Stock Transfer',
             'permissions' => $crud + ['approve' => 'Approve', 'receive' => 'Receive', 'print' => 'Print', 'export' => 'Export', 'force_delete' => 'Force Delete'],

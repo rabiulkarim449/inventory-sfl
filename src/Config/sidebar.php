@@ -132,6 +132,7 @@ return [
                             \ME\SflInventory\Support\ManualChallanTypes::all()
                         )),
                         ['title' => 'Closing Summary', 'icon' => 'fa-solid fa-clipboard-check', 'icon_color' => 'text-primary', 'permission' => 'inv_closing_summary', 'route' => "$base/closing-summaries"],
+                        ['title' => 'Size', 'icon' => 'fa-solid fa-ruler-combined', 'icon_color' => 'text-primary', 'permission' => 'inv_mc_size', 'route' => "$base/manual-challan-sizes"],
                     ],
                 ],
                 [

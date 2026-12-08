@@ -11,16 +11,23 @@ namespace ME\SflInventory\Support;
  */
 class ManualChallanTypes
 {
-    /** Sizes of the Shipment & Sizeset size-wise columns, in print order. */
-    public const SIZES = ['XS', 'S', 'M', 'XM', 'L', 'XL', '2XL', '3XL'];
+    /** Used only until the Manual Challan > Size list exists (before its migration has run). */
+    private const DEFAULT_SIZES = ['XS', 'S', 'M', 'XM', 'L', 'XL', '2XL', '3XL'];
+
+    /** Green columns that are not sizes. */
+    public const EXTRA_COLUMNS = ['hanger', 'carton'];
+
+    private static ?array $sizeNames = null;
+
+    private static ?bool $hasSizeTable = null;
 
     public const TYPES = [
         'shipment' => [
             'title' => 'Delivery Challan for Shipment & Sizeset',
             'menu' => 'Shipment & Sizeset',
-            // Green columns: each size, Hanger and Carton, ticked one by one on the form.
-            'optional' => [...self::SIZES, 'hanger', 'carton'],
-            'sizes' => self::SIZES,
+            // Green columns: each size (Manual Challan > Size), Hanger and Carton, ticked one by one on the form.
+            'has_sizes' => true,
+            'optional' => self::EXTRA_COLUMNS,
         ],
         'inventory_return' => [
             'title' => 'Delivery Challan for Inventory & Return',
@@ -44,10 +51,58 @@ class ManualChallanTypes
         return 'inv_mc_' . $type;
     }
 
-    /** Green columns a type allows (empty for a type without any). */
-    public static function optionalColumns(string $type): array
+    /**
+     * Every size on the Manual Challan > Size list, in print order.
+     * $activeOnly: just the ones offered on a new challan.
+     */
+    public static function sizes(bool $activeOnly = true): array
     {
-        return self::get($type)['optional'] ?? [];
+        self::$hasSizeTable ??= \Illuminate\Support\Facades\Schema::hasTable('inv_manual_challan_sizes');
+        if (! self::$hasSizeTable) {
+            return self::DEFAULT_SIZES;
+        }
+        if (! $activeOnly) {
+            return \ME\SflInventory\Models\ManualChallanSize::ordered()->pluck('name')->all();
+        }
+
+        return self::$sizeNames ??= \ME\SflInventory\Models\ManualChallanSize::active()->ordered()->pluck('name')->all();
+    }
+
+    /** Forget the sizes read in this request (after the list is changed). */
+    public static function flushSizes(): void
+    {
+        self::$sizeNames = null;
+    }
+
+    /**
+     * The size columns of a type's form: the active sizes, plus any size already
+     * ticked on this challan that has since been switched off, so editing keeps it.
+     */
+    public static function sizesFor(string $type, array $ticked = []): array
+    {
+        if (! (self::get($type)['has_sizes'] ?? false)) {
+            return [];
+        }
+        $active = self::sizes();
+        $kept = array_diff(array_diff($ticked, self::EXTRA_COLUMNS), $active);
+
+        return $kept ? self::sortSizes([...$active, ...$kept]) : $active;
+    }
+
+    /** Sizes in the list's order; a name no longer on the list goes last. */
+    public static function sortSizes(array $names): array
+    {
+        $order = array_flip(self::sizes(false));
+        $names = array_values(array_unique($names));
+        usort($names, fn ($a, $b) => ($order[$a] ?? PHP_INT_MAX) <=> ($order[$b] ?? PHP_INT_MAX));
+
+        return $names;
+    }
+
+    /** Green columns a type allows (empty for a type without any); $ticked as in sizesFor(). */
+    public static function optionalColumns(string $type, array $ticked = []): array
+    {
+        return [...self::sizesFor($type, $ticked), ...(self::get($type)['optional'] ?? [])];
     }
 
     public static function all(): array

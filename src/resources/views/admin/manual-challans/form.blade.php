@@ -3,7 +3,8 @@
 @php
     $editing = $challan->exists;
     // Ticked green columns (old input after a failed submit wins).
-    $on = array_values(array_intersect(\ME\SflInventory\Support\ManualChallanTypes::optionalColumns($type), (array) old('optional_columns', $challan->optional_columns ?? [])));
+    $ticked = (array) old('optional_columns', $challan->optional_columns ?? []);
+    $on = array_values(array_intersect(\ME\SflInventory\Support\ManualChallanTypes::optionalColumns($type, $ticked), $ticked));
     $lines = old('items', $editing ? $challan->items->map(fn ($i) => $i->only(['description', 'po_no', 'style', 'item_code', 'color', 'size', 'sizes', 'buyer_sample_qty', 'sfl_sample_qty', 'qty', 'unit', 'hanger', 'carton', 'remarks']))->all() : []);
     if (empty($lines)) {
         $lines = [[], []];

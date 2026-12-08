@@ -63,7 +63,11 @@ class ManualChallan extends Model
     /** The sizes ticked on this challan, in print order. */
     public function optionalSizes(): array
     {
-        return array_values(array_filter(ManualChallanTypes::SIZES, fn ($s) => $this->optionalOn($s)));
+        if (! ($this->typeInfo()['has_sizes'] ?? false)) {
+            return [];
+        }
+
+        return ManualChallanTypes::sortSizes(array_diff($this->optional_columns ?? [], ManualChallanTypes::EXTRA_COLUMNS));
     }
 
     public function isPending(): bool

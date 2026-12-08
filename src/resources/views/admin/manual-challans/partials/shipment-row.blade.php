@@ -1,4 +1,4 @@
-{{-- props: index, line (old / saved values), on (ticked green columns). Shipment & Sizeset line.
+{{-- props: index, line (old / saved values), on (ticked green columns), sizes (size columns, from form.blade.php). Shipment & Sizeset line.
      A green cell (data-col) is read-only and empty until its column is ticked in the header. --}}
 @php $n = "items[$index]"; @endphp
 <tr>
@@ -7,7 +7,7 @@
     <td><input type="text" name="{{ $n }}[po_no]" class="form-control form-control-sm" style="min-width:90px" value="{{ $line['po_no'] ?? '' }}" maxlength="100"></td>
     <td><input type="text" name="{{ $n }}[style]" class="form-control form-control-sm" style="min-width:170px" value="{{ $line['style'] ?? '' }}" maxlength="100"></td>
     <td><input type="text" name="{{ $n }}[color]" class="form-control form-control-sm" value="{{ $line['color'] ?? '' }}" maxlength="100"></td>
-    @foreach(\ME\SflInventory\Support\ManualChallanTypes::SIZES as $size)
+    @foreach($sizes as $size)
         @php $live = in_array($size, $on, true); $v = $live ? ($line['sizes'][$size] ?? '') : ''; @endphp
         <td class="mc-size"><input type="number" step="any" min="0" name="{{ $n }}[sizes][{{ $size }}]" data-col="{{ $size }}" data-size="{{ $size }}" class="form-control form-control-sm" value="{{ $v !== '' && (float) $v ? inv_qty($v) : '' }}" @readonly(! $live) tabindex="{{ $live ? 0 : -1 }}"></td>
     @endforeach

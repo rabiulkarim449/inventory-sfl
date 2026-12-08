@@ -154,6 +154,10 @@ Route::middleware($route['middleware'] ?? ['web', 'auth'])
         Route::resource('sample-challans', SampleChallanController::class)->parameters(['sample-challans' => 'sample_challan']);
         Route::get('sample-challans/{sample_challan}/print', [SampleChallanController::class, 'print'])->name('sample-challans.print');
 
+        // Manual Challan > Size: the size columns of the Shipment & Sizeset challan.
+        Route::resource('manual-challan-sizes', \ME\SflInventory\Http\Controllers\ManualChallanSizeController::class)
+            ->only(['index', 'store', 'update', 'destroy'])->parameters(['manual-challan-sizes' => 'size']);
+
         // Manual Delivery Challan — typed by hand, one URL segment per type (see ManualChallanTypes).
         Route::prefix('manual-challans/{type}')->whereIn('type', array_keys(\ME\SflInventory\Support\ManualChallanTypes::all()))
             ->name('manual-challans.')->controller(\ME\SflInventory\Http\Controllers\ManualChallanController::class)->group(function () {

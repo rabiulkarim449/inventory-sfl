@@ -129,7 +129,7 @@ class ManualChallanController extends Controller
         if (! $challan->isPending()) {
             return $this->locked($type, $challan);
         }
-        $data = $this->validated($request, $type, false);
+        $data = $this->validated($request, $type, false, $challan);
 
         DB::transaction(function () use ($challan, $data) {
             // Challan No and Date stay as submitted.
@@ -280,13 +280,16 @@ class ManualChallanController extends Controller
 
     private function formData(string $type, ManualChallan $challan): array
     {
-        return ['type' => $type, 'info' => ManualChallanTypes::get($type), 'challan' => $challan, 'sizes' => ManualChallanTypes::get($type)['sizes'] ?? []];
+        $ticked = (array) old('optional_columns', $challan->optional_columns ?? []);
+
+        return ['type' => $type, 'info' => ManualChallanTypes::get($type), 'challan' => $challan, 'sizes' => ManualChallanTypes::sizesFor($type, $ticked)];
     }
 
     /** Validated header + lines; blank lines are dropped, at least one must remain. */
-    private function validated(Request $request, string $type, bool $creating): array
+    private function validated(Request $request, string $type, bool $creating, ?ManualChallan $challan = null): array
     {
-        $allowed = ManualChallanTypes::optionalColumns($type);
+        // Active sizes, plus a switched-off size this challan already had.
+        $allowed = ManualChallanTypes::optionalColumns($type, $challan?->optional_columns ?? []);
         $data = $request->validate([
             'challan_date' => [$creating ? 'required' : 'nullable', 'date'],
             'to_name' => ['required', 'string', 'max:255'],
@@ -321,8 +324,9 @@ class ManualChallanController extends Controller
         // Ticked green columns, kept in the type's own order; anything typed in an unticked one is dropped.
         $on = array_values(array_intersect($allowed, $data['optional_columns'] ?? []));
         $data['optional_columns'] = $on;
-        $data['items'] = collect($data['items'])->map(function ($line) use ($on, $type) {
-            $sizes = collect($line['sizes'] ?? [])->only(array_intersect(ManualChallanTypes::SIZES, $on))
+        $sizeCols = array_values(array_diff($on, ManualChallanTypes::EXTRA_COLUMNS));
+        $data['items'] = collect($data['items'])->map(function ($line) use ($on, $type, $sizeCols) {
+            $sizes = collect($line['sizes'] ?? [])->only($sizeCols)
                 ->map(fn ($v) => (float) $v)->filter(fn ($v) => $v > 0)->all();
             $line['sizes'] = $sizes ?: null;
             // Size-wise qty given: the total is their sum.
