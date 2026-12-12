@@ -282,7 +282,9 @@ class ManualChallanController extends Controller
     {
         $ticked = (array) old('optional_columns', $challan->optional_columns ?? []);
 
-        return ['type' => $type, 'info' => ManualChallanTypes::get($type), 'challan' => $challan, 'sizes' => ManualChallanTypes::sizesFor($type, $ticked)];
+        return ['type' => $type, 'info' => ManualChallanTypes::get($type), 'challan' => $challan, 'sizes' => ManualChallanTypes::sizesFor($type, $ticked),
+            // Unit list (Inventory → Units) for the PP Sample line's Unit.
+            'units' => \ME\SflInventory\Models\InvUnit::active()->orderBy('name')->get(['name', 'short_name'])];
     }
 
     /** Validated header + lines; blank lines are dropped, at least one must remain. */

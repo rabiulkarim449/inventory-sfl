@@ -109,7 +109,7 @@
                 </div>
 
                 @include('sfl-inventory::admin.manual-challans.partials.' . $type . '-form-table')
-                <button type="button" class="btn btn-sm ui-act ui-act-create" id="mcAddRow" title="Add Line"><i class="fa-solid fa-plus"></i> Add Line</button>
+                <button type="button" class="btn btn-sm ui-act ui-act-create mt-2" id="mcAddRow" title="Add Line"><i class="fa-solid fa-plus"></i> Add Line</button>
 
                 {{-- Printed under the Receiver's Signature; left blank, the receiver writes them by hand. --}}
                 <div class="row mt-3">
@@ -210,7 +210,7 @@
         if (body.querySelectorAll('tr').length > 1) {
             btn.closest('tr').remove();
         } else {
-            btn.closest('tr').querySelectorAll('input').forEach(function (i) { i.value = i.dataset.default || ''; });
+            btn.closest('tr').querySelectorAll('input, select').forEach(function (i) { i.value = i.dataset.default || ''; });
         }
         recalc();
     });
