@@ -1,4 +1,5 @@
 {{-- props: challan, class (table class), minRows (blank rows to pad a printed sheet). Marketing & Development Sample lines. --}}
+@php $unit = $challan->items->pluck('unit')->filter()->unique(); @endphp
 <table class="{{ $class ?? 'table table-bordered table-sm' }}">
     <thead>
         <tr>
@@ -8,6 +9,7 @@
             <th>SIZE</th>
             <th>COLOR</th>
             <th>QTY.</th>
+            <th>UNIT</th>
             <th>REMARKS</th>
         </tr>
     </thead>
@@ -20,17 +22,19 @@
                 <td>{{ $item->size }}</td>
                 <td>{{ $item->color }}</td>
                 <td>{{ inv_qty($item->qty) }}</td>
+                <td>{{ $item->unit }}</td>
                 <td>{{ $item->remarks }}</td>
             </tr>
         @endforeach
         @for($i = $challan->items->count(); $i < ($minRows ?? 0); $i++)
-            <tr>@for($c = 0; $c < 7; $c++)<td>&nbsp;</td>@endfor</tr>
+            <tr>@for($c = 0; $c < 8; $c++)<td>&nbsp;</td>@endfor</tr>
         @endfor
     </tbody>
     <tfoot>
         <tr>
             <td colspan="5" class="text-right">Total-</td>
             <td>{{ inv_qty($challan->totalQty()) }}</td>
+            <td>{{ $unit->count() === 1 ? $unit->first() : '' }}</td>
             <td></td>
         </tr>
     </tfoot>

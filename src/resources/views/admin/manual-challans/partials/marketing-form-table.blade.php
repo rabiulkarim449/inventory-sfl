@@ -9,6 +9,7 @@
                 <th>Size</th>
                 <th>Color</th>
                 <th>Qty</th>
+                <th>Unit</th>
                 <th>Remarks</th>
                 <th style="width:36px"></th>
             </tr>
@@ -22,7 +23,7 @@
             <tr class="font-weight-bold">
                 <td colspan="5" class="text-right">Total</td>
                 <td class="text-right" id="mcGrandTotal"></td>
-                <td colspan="2"></td>
+                <td colspan="3"></td>
             </tr>
         </tfoot>
     </table>
