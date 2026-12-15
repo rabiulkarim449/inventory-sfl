@@ -17,10 +17,11 @@
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-1">
             <h4 class="mb-0">{{ $info['title'] }} <span class="badge badge-{{ $statusColor }} align-middle">{{ $statusLabel }}</span></h4>
             <div class="d-flex gap-1 flex-wrap">
-                @can($perm . '.print')
-                    <a href="{{ route('inventory.manual-challans.print', [$type, $challan]) }}" target="_blank" class="btn btn-sm ui-act ui-act-print" title="Print"><i class="fa-solid fa-print"></i> Print</a>
-                @endcan
+                {{-- Print only once approved (pending / rejected: no print, for everyone) --}}
                 @if($challan->isApproved())
+                    @can($perm . '.print')
+                        <a href="{{ route('inventory.manual-challans.print', [$type, $challan]) }}" target="_blank" class="btn btn-sm ui-act ui-act-print" title="Print"><i class="fa-solid fa-print"></i> Print</a>
+                    @endcan
                     @can($perm . '.edit')
                         <button type="button" class="btn btn-sm ui-act ui-act-edit" data-toggle="modal" data-target="#mcDispatchModal" title="Vehicle / Receiver"><i class="fa-solid fa-truck"></i> Vehicle / Receiver</button>
                     @endcan

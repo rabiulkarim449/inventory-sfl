@@ -64,9 +64,11 @@
                                     @can($perm . '.view')
                                         <a href="{{ route('inventory.manual-challans.show', [$type, $challan]) }}" class="btn-custom ui-act ui-act-view" title="View"><i class="fa-solid fa-eye"></i></a>
                                     @endcan
-                                    @can($perm . '.print')
-                                        <a href="{{ route('inventory.manual-challans.print', [$type, $challan]) }}" target="_blank" class="btn-custom ui-act ui-act-print" title="Print"><i class="fa-solid fa-print"></i></a>
-                                    @endcan
+                                    @if($challan->isApproved())
+                                        @can($perm . '.print')
+                                            <a href="{{ route('inventory.manual-challans.print', [$type, $challan]) }}" target="_blank" class="btn-custom ui-act ui-act-print" title="Print"><i class="fa-solid fa-print"></i></a>
+                                        @endcan
+                                    @endif
                                     @if($challan->isPending())
                                         @can($perm . '.edit')
                                             <a href="{{ route('inventory.manual-challans.edit', [$type, $challan]) }}" class="btn-custom ui-act ui-act-edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>

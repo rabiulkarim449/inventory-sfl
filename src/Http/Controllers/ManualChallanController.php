@@ -14,7 +14,7 @@ use ME\SflInventory\Support\ManualChallanTypes;
 /**
  * Manual Delivery Challan — one controller for every type ({type} in the URL).
  * Submit → Pending (Challan No given now, for good) → Approved / Rejected.
- * Only a pending challan can be edited or deleted; printing works in any status.
+ * Only a pending challan can be edited or deleted; only an approved one can be printed.
  */
 class ManualChallanController extends Controller
 {
@@ -196,11 +196,16 @@ class ManualChallanController extends Controller
         return $this->decide($request, $type, $challan, 'rejected');
     }
 
-    /** The printed challan — any status; the Approved By signature appears once approved. */
-    public function print(string $type, int $challan): View
+    /** The printed challan — approved ones only (pending / rejected are refused, for everyone). */
+    public function print(string $type, int $challan): View|RedirectResponse
     {
         $this->authorize($this->perm($type) . '.print');
         $challan = $this->find($type, $challan)->load(['items', 'creator', 'approver']);
+
+        if (! $challan->isApproved()) {
+            return redirect()->route('inventory.manual-challans.show', [$type, $challan])
+                ->with('error', "Challan {$challan->challan_no} is " . strtolower(ManualChallan::STATUSES[$challan->status][0] ?? $challan->status) . ' — it can be printed only after it is approved.');
+        }
 
         // A delivery challan is signed, so the layout's "no signature required" note is left off.
         return view('sfl-inventory::admin.manual-challans.print', ['type' => $type, 'info' => ManualChallanTypes::get($type), 'challan' => $challan, 'hideGeneratedNote' => true]);
