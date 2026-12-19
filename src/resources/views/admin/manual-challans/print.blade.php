@@ -97,7 +97,8 @@
         </div>
     </div>
     <div class="box">
-        <div class="slot"></div>
+        {{-- Who made the challan (the login it was entered from). --}}
+        <div class="slot slot-approver">@if($challan->creator)<div class="approver">{{ $challan->creator->name }}</div>@endif</div>
         <div class="line">Prepared By - Warehouse Incharge</div>
     </div>
     <div class="box">
