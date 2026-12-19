@@ -31,6 +31,9 @@
     .mc-sign .slot { height: 50px; display: flex; align-items: flex-end; justify-content: center; }
     .mc-sign .slot img { max-height: 48px; max-width: 100%; }
     .mc-sign .line { border-top: 1px solid #333; padding-top: 4px; font-weight: 600; }
+    .mc-sign .slot-approver { flex-direction: column; align-items: center; }
+    .mc-sign .slot-approver img { max-height: 32px; }
+    .mc-sign .approver { font-weight: 600; margin-bottom: 2px; }
     /* Receiver Name / Contact under the receiver's signature; blank = a line to write on. */
     .mc-sign .info { text-align: left; margin-top: 6px; font-size: 11px; }
     .mc-sign .info div { display: flex; margin-top: 4px; }
@@ -98,7 +101,9 @@
         <div class="line">Prepared By - Warehouse Incharge</div>
     </div>
     <div class="box">
-        <div class="slot">@if($challan->isApproved() && $challan->approver?->signature)<img src="{{ asset($challan->approver->signature) }}" alt="Signature">@endif</div>
+        {{-- The approver's signature (if uploaded) and name above the line; inside the slot so the three lines stay level. --}}
+        <div class="slot slot-approver">@if($challan->isApproved() && $challan->approver?->signature)<img src="{{ asset($challan->approver->signature) }}" alt="Signature">@endif
+            @if($challan->isApproved() && $challan->approver)<div class="approver">{{ $challan->approver->name }}</div>@endif</div>
         <div class="line">Authorised Signature</div>
     </div>
 </div>
