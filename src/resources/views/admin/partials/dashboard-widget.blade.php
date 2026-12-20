@@ -34,7 +34,7 @@
 .inv-quick-btn:hover { background: #f97316; color: #fff; border-color: #f97316; }
 .inv-quick-btn i { width: 20px; text-align: center; }
 .inv-recent-table td { font-size: 13px; vertical-align: middle; padding: 8px 10px; }
-.inv-badge p-1 text-white { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.inv-badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
 </style>
 
 {{-- ── Section Header ── --}}
@@ -186,7 +186,7 @@
                     @foreach($s['lowStockItems'] as $item)
                         <div class="d-flex align-items-center justify-content-between" style="font-size:13px;">
                             <span>{{ $item->item_name }} <span class="text-muted">({{ $item->item_code }})</span></span>
-                            <span class="inv-badge p-1 text-white" style="background:#fff1f2;color:#f43f5e;">{{ inv_qty($item->current_stock) }} / {{ inv_qty($item->minimum_stock) }}</span>
+                            <span class="inv-badge" style="background:#fff1f2;color:#f43f5e;">{{ inv_qty($item->current_stock) }} / {{ inv_qty($item->minimum_stock) }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -203,7 +203,7 @@
                     @foreach($s['recentIssues'] as $issue)
                         <div class="d-flex align-items-center justify-content-between" style="font-size:13px;">
                             <span>{{ $issue->issue_no }} <span class="text-muted">({{ $issue->department?->name }})</span></span>
-                            <span class="inv-badge p-1 text-white" style="background:#fffbeb;color:#f59e0b;">{{ $issue->issue_date?->format('d M') }}</span>
+                            <span class="inv-badge" style="background:#fffbeb;color:#f59e0b;">{{ $issue->issue_date?->format('d M') }}</span>
                         </div>
                     @endforeach
                 </div>
