@@ -32,6 +32,8 @@ class ManualChallanTypes
         'inventory_return' => [
             'title' => 'Delivery Challan for Inventory & Return',
             'menu' => 'Inventory & Return',
+            // Green size columns (Manual Challan > Size), ticked one by one on the form, as on Shipment & Sizeset.
+            'has_sizes' => true,
         ],
         'marketing' => [
             'title' => 'Delivery Challan for Marketing & Development Sample',
