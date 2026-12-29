@@ -34,6 +34,8 @@
     .mc-sign .slot-approver { flex-direction: column; align-items: center; }
     .mc-sign .slot-approver img { max-height: 32px; }
     .mc-sign .approver { font-weight: 600; margin-bottom: 2px; }
+    /* Prepared By / Authorised: the name under the line. */
+    .mc-sign .approver-below { margin: 4px 0 0; }
     /* Receiver Name / Contact under the receiver's signature; blank = a line to write on. */
     .mc-sign .info { text-align: left; margin-top: 6px; font-size: 11px; }
     .mc-sign .info div { display: flex; margin-top: 4px; }
@@ -98,14 +100,15 @@
     </div>
     <div class="box">
         {{-- Who made the challan (the login it was entered from). --}}
-        <div class="slot slot-approver">@if($challan->creator)<div class="approver">{{ $challan->creator->name }}</div>@endif</div>
+        <div class="slot"></div>
         <div class="line">Prepared By - Warehouse Incharge</div>
+        @if($challan->creator)<div class="approver approver-below">{{ $challan->creator->name }}</div>@endif
     </div>
     <div class="box">
-        {{-- The approver's signature (if uploaded) and name above the line; inside the slot so the three lines stay level. --}}
-        <div class="slot slot-approver">@if($challan->isApproved() && $challan->approver?->signature)<img src="{{ asset($challan->approver->signature) }}" alt="Signature">@endif
-            @if($challan->isApproved() && $challan->approver)<div class="approver">{{ $challan->approver->name }}</div>@endif</div>
+        {{-- The approver's signature (if uploaded) above the line, the name under it; the slot keeps the three lines level. --}}
+        <div class="slot slot-approver">@if($challan->isApproved() && $challan->approver?->signature)<img src="{{ asset($challan->approver->signature) }}" alt="Signature">@endif</div>
         <div class="line">Authorised Signature</div>
+        @if($challan->isApproved() && $challan->approver)<div class="approver approver-below">{{ $challan->approver->name }}</div>@endif
     </div>
 </div>
 @endsection
