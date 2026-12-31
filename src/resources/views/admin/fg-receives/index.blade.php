@@ -74,6 +74,12 @@
                                 <td>{{ $receive->receive_date?->format('d M Y') }}</td>
                                 <td class="text-right">
                                     <button type="button" class="btn-custom ui-act ui-act-view" data-toggle="modal" data-target="#viewFgrModal{{ $receive->id }}" title="View"><i class="fa-solid fa-eye"></i></button>
+                                    @can('inv_fg_receive.edit')
+                                        <a href="{{ route('inventory.fg-receives.edit', $receive) }}" class="btn-custom ui-act ui-act-edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    @endcan
+                                    @can('inv_fg_receive.delete')
+                                        <button type="button" class="btn-custom ui-act ui-act-delete" data-toggle="modal" data-target="#deleteFgrModal" data-action="{{ route('inventory.fg-receives.destroy', $receive) }}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -92,6 +98,10 @@
         </div>
     </div>
 </div>
+
+@can('inv_fg_receive.delete')
+    @include('sfl-inventory::admin.partials.delete-confirm-modal', ['modalId' => 'deleteFgrModal', 'label' => 'FG receive (stock is reversed)'])
+@endcan
 
 {{-- View modals live outside the table (a <div> can't legally be a direct child of <tbody>, and a nested <table> inside it would get corrupted by the browser's table-repair parsing otherwise). --}}
 @foreach($receives as $receive)

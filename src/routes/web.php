@@ -202,7 +202,10 @@ Route::middleware($route['middleware'] ?? ['web', 'auth'])
 
         // Finished Goods -> Gate Pass -> Shipment
         Route::get('fg-receives/production-summary', [InvFinishedGoodsReceiveController::class, 'productionSummary'])->name('fg-receives.production-summary');
-        Route::resource('fg-receives', InvFinishedGoodsReceiveController::class)->only(['index', 'create', 'store']);
+        // All styles · colors of a Final Packing List at once (one receive per PO line).
+        Route::get('fg-receives/bulk', [InvFinishedGoodsReceiveController::class, 'bulkCreate'])->name('fg-receives.bulk');
+        Route::post('fg-receives/bulk', [InvFinishedGoodsReceiveController::class, 'bulkStore'])->name('fg-receives.bulk.store');
+        Route::resource('fg-receives', InvFinishedGoodsReceiveController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->parameters(['fg-receives' => 'fg_receive']);
         Route::resource('gate-passes', InvGatePassController::class)
             ->only(['index', 'create', 'store'])
             ->parameters(['gate-passes' => 'gate_pass']);
