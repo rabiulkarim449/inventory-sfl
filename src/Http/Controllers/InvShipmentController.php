@@ -88,6 +88,16 @@ class InvShipmentController extends Controller
             $this->stock->assertInStock(collect($data['items'])->map(fn ($l) => ['item_id' => $l['item_id'], 'qty' => $l['quantity']]), (int) $data['store_id'], 'ship');
             $this->assertWithinFinishReceive($data['items']);
 
+            // Left blank (no Commercial Invoice picked): made like a Manual Challan no — IN / PL + ddmmyy + serial.
+            $date = \Illuminate\Support\Carbon::parse($data['shipment_date']);
+            if (blank($data['invoice_no'] ?? null)) {
+                $data['invoice_no'] = InvShipment::nextPaperNo('invoice_no', 'IN', $date);
+            }
+            if (blank($data['packing_list_no'] ?? null)) {
+                // Same serial as the invoice when the invoice no is one of ours (IN…), else its own series.
+                $data['packing_list_no'] = preg_match('/^IN(\d{9})$/', $data['invoice_no'], $m) ? 'PL' . $m[1] : InvShipment::nextPaperNo('packing_list_no', 'PL', $date);
+            }
+
             $shipment = InvShipment::create([
                 'shipment_date'   => $data['shipment_date'],
                 'buyer_id'        => $data['buyer_id'] ?? null,
@@ -109,7 +119,7 @@ class InvShipmentController extends Controller
         // Next step right away: the Gate Pass releases the goods and prints the Delivery Challan.
         if (auth()->user()?->can('inv_gate_pass.add')) {
             return redirect()->route('inventory.gate-passes.create', ['shipment_id' => $shipment->id])
-                ->with('success', "Shipment {$shipment->shipment_no} saved. Now issue the Gate Pass — it releases the goods and prints the Delivery Challan.");
+                ->with('success', "Shipment {$shipment->shipment_no} saved (Invoice {$shipment->invoice_no} · Packing List {$shipment->packing_list_no}). Now issue the Gate Pass — it releases the goods and prints the Delivery Challan.");
         }
 
         return redirect()->route('inventory.shipments.index')->with('success', "Shipment {$shipment->shipment_no} created. Issue a Gate Pass against it to release the goods.");

@@ -77,11 +77,11 @@
                     </div>
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Invoice No</label>
-                        <input type="text" name="invoice_no" class="form-control form-control-sm" value="{{ old('invoice_no') }}">
+                        <input type="text" name="invoice_no" class="form-control form-control-sm" value="{{ old('invoice_no') }}" placeholder="auto on save, e.g. IN{{ now()->format('dmy') }}001" title="Blank = made on save (IN + ddmmyy + serial)">
                     </div>
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Packing List No</label>
-                        <input type="text" name="packing_list_no" class="form-control form-control-sm" value="{{ old('packing_list_no') }}">
+                        <input type="text" name="packing_list_no" class="form-control form-control-sm" value="{{ old('packing_list_no') }}" placeholder="auto on save, e.g. PL{{ now()->format('dmy') }}001" title="Blank = made on save (PL + the invoice's ddmmyy + serial)">
                     </div>
                     <div class="col-12 mb-3">
                         <label class="form-label">Remarks</label>
