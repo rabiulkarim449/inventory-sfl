@@ -339,7 +339,7 @@ class MerchandisingLink
 
     /**
      * Shipment form values from a buyer PO no: buyer + one line per PO line (every style / color under
-     * that PO no), qty = packed (production) − already on a shipment; lines with nothing left are skipped.
+     * that PO no), qty = packed & passed Buyer QC (production) − already on a shipment; lines with nothing left are skipped.
      */
     public function shipmentFromBuyerPo(string $key): ?array
     {
@@ -354,7 +354,7 @@ class MerchandisingLink
             return null;
         }
 
-        $flow = app(\ME\MerchandisingSfl\Services\ProductionFlow::class);
+        $figures = app(\ME\MerchandisingSfl\Services\PackingFigures::class);
         $shipped = DB::table('inv_shipment_items as i')->join('inv_shipments as s', 's.id', '=', 'i.shipment_id')
             ->whereNull('s.deleted_at')->whereIn('i.msfl_order_po_id', $pos->pluck('id'))
             ->groupBy('i.msfl_order_po_id')->selectRaw('i.msfl_order_po_id, SUM(i.quantity) q')->pluck('q', 'msfl_order_po_id');
@@ -362,7 +362,7 @@ class MerchandisingLink
         $lines = $pos->map(fn ($po) => [
             'item_id' => $this->poFinishedItemId($po),
             'msfl_order_po_id' => $po->id,
-            'quantity' => max(0, (int) ($flow->summary($po)['packing']['pass'] ?? 0) - (int) ($shipped[$po->id] ?? 0)),
+            'quantity' => max(0, $figures->shippable($po) - (int) ($shipped[$po->id] ?? 0)),
         ]);
         $left = $lines->filter(fn ($l) => $l['quantity'] > 0)->values();
 

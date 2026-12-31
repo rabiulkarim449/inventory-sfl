@@ -186,14 +186,14 @@ class InvGatePassController extends Controller
                 $shipped = $shipLines->groupBy('msfl_order_po_id')->map(fn ($l) => (float) $l->sum('quantity'));
                 $invoiced = $this->invoiceSizes($gate_pass->shipment->invoice_no);
                 // Size split of what goes out: the commercial invoice's carton list when the shipment
-                // carries its invoice no; else production's packed qty only when the whole PO ships.
+                // carries its invoice no; else production's shippable qty (packed & Buyer QC pass) only when the whole PO ships.
                 $figuresByItemId = $posByItemId->filter()->map(function ($po) use ($figures, $invoiced, $shipped) {
                     $f = $figures->forPo($po);
                     if (isset($invoiced[$po->id])) {
                         return ['packed' => $invoiced[$po->id]['sizes'], 'cartons' => $invoiced[$po->id]['cartons']] + $f;
                     }
 
-                    return array_sum($f['packed']) == ($shipped[$po->id] ?? 0) ? $f : ['packed' => []] + $f;
+                    return array_sum($f['ship']) == ($shipped[$po->id] ?? 0) ? ['packed' => $f['ship']] + $f : ['packed' => []] + $f;
                 });
                 $sizes = \ME\MerchandisingSfl\Models\Size::displaySort($figuresByItemId->flatMap(fn ($f) => $f['sizes'])->unique('id'));
                 if (! $gate_pass->shipment->packing_list_no && class_exists(\ME\MerchandisingSfl\Models\Production\FinalPackingList::class)) {
