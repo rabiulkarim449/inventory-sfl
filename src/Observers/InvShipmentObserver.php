@@ -14,10 +14,12 @@ class InvShipmentObserver
     public function creating(InvShipment $shipment): void
     {
         if (empty($shipment->shipment_no)) {
-            $shipment->shipment_no = $this->documentNumbers->next(
+            // SHP-<ddmmyy><daily serial> of the shipment date, e.g. SHP-311226003 (older SHP-000001 … stay as they are).
+            $shipment->shipment_no = $this->documentNumbers->dailyDmy(
                 InvShipment::class,
                 'shipment_no',
-                config('sfl-inventory.document_prefixes.shipment', 'SHP')
+                config('sfl-inventory.document_prefixes.shipment', 'SHP'),
+                $shipment->shipment_date
             );
         }
     }

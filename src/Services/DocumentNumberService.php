@@ -24,6 +24,25 @@ class DocumentNumberService
         });
     }
 
+    /**
+     * "<PREFIX>-<ddmmyy><001>": the Manual Challan date formula behind a prefix, e.g. SHP-311226003 —
+     * the counter restarts every day (date = the document's own date); deleted documents keep their number.
+     */
+    public function dailyDmy(string $modelClass, string $column, string $prefix, $date, int $pad = 3): string
+    {
+        $prefix .= '-' . \Illuminate\Support\Carbon::parse($date ?? now())->format('dmy');
+
+        return DB::transaction(function () use ($modelClass, $column, $prefix, $pad) {
+            $last = $modelClass::withTrashed()
+                ->where($column, 'like', "{$prefix}%")
+                ->whereRaw("LENGTH(`{$column}`) = ?", [strlen($prefix) + $pad])
+                ->lockForUpdate()
+                ->max(DB::raw('CAST(SUBSTRING(`' . $column . '`, ' . (strlen($prefix) + 1) . ') AS UNSIGNED)'));
+
+            return $prefix . str_pad((string) ((int) $last + 1), $pad, '0', STR_PAD_LEFT);
+        });
+    }
+
     /** "<PREFIX><YYMMDD>-<001>": the counter restarts every day (date = the document's own date), e.g. CL261017-001. */
     public function daily(string $modelClass, string $column, string $prefix, $date, int $pad = 3): string
     {
