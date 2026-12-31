@@ -125,6 +125,124 @@ class InvShipmentController extends Controller
         return redirect()->route('inventory.shipments.index')->with('success', "Shipment {$shipment->shipment_no} created. Issue a Gate Pass against it to release the goods.");
     }
 
+    // ------------------------------------------------------------ edit / delete (permission Shipment Edit / Delete)
+
+    /**
+     * Header (date, buyer, invoice / packing list no, remarks) always; line qty too, but never below what
+     * its gate passes already carry. Item / PO / store stay (wrong ones: delete — before any gate pass — and enter again).
+     */
+    public function edit(InvShipment $shipment): View
+    {
+        $this->authorize('inv_shipment.edit');
+        $shipment->load(['items.item.unit', 'store', 'gatePasses']);
+
+        return view('sfl-inventory::admin.shipments.edit', [
+            'shipment' => $shipment,
+            'buyers' => InvBuyer::active()->orderBy('name')->get(),
+            'passed' => $this->gatePassedByItem($shipment),
+            'inStock' => $shipment->items->pluck('item_id')->unique()->mapWithKeys(fn ($id) => [$id => $this->stock->currentStock((int) $id, (int) $shipment->store_id)]),
+            'poLabels' => $this->poLabels($shipment),
+        ]);
+    }
+
+    public function update(Request $request, InvShipment $shipment): RedirectResponse
+    {
+        $this->authorize('inv_shipment.edit');
+        $shipment->load(['items.item', 'gatePasses']);
+        $data = $request->validate([
+            'shipment_date'   => ['required', 'date', 'before_or_equal:today'],
+            'buyer_id'        => ['nullable', 'integer', 'exists:inv_buyers,id'],
+            'invoice_no'      => ['nullable', 'string', 'max:100'],
+            'packing_list_no' => ['nullable', 'string', 'max:100'],
+            'remarks'         => ['nullable', 'string'],
+            'items'           => ['required', 'array'],
+            'items.*'         => ['required', 'numeric', 'min:0.0001'],
+        ]);
+
+        $lines = $shipment->items->keyBy('id');
+        $new = $lines->map(fn ($l) => (float) ($data['items'][$l->id] ?? $l->quantity));
+        $passed = $this->gatePassedByItem($shipment);
+        try {
+            // Never below what its gate passes carry (per item — a gate pass line is per item).
+            foreach ($lines->groupBy('item_id') as $itemId => $g) {
+                $want = (float) $g->sum(fn ($l) => $new[$l->id]);
+                if ($want < ($passed[$itemId] ?? 0) - 0.0001) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['items' => ($g->first()->item?->item_name ?? 'Item') . ': ' . inv_qty($passed[$itemId]) . ' are already on its gate pass, so the shipment can\'t go below that (you entered ' . inv_qty($want) . ').']);
+                }
+            }
+            // Raising: the same checks as a new shipment, for the extra only (store stock, per PO what reached the Finish Store).
+            $more = $lines->filter(fn ($l) => $new[$l->id] > (float) $l->quantity + 0.0001)
+                ->map(fn ($l) => ['item_id' => $l->item_id, 'quantity' => $new[$l->id] - (float) $l->quantity, 'msfl_order_po_id' => $l->msfl_order_po_id])->values();
+            if ($more->isNotEmpty()) {
+                $this->stock->assertInStock($lines->groupBy('item_id')->map(fn ($g, $itemId) => ['item_id' => $itemId, 'qty' => (float) $g->sum(fn ($l) => $new[$l->id]) - (float) ($passed[$itemId] ?? 0)])->values(), (int) $shipment->store_id, 'ship');
+                $this->assertWithinFinishReceive($more->all());
+            }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withInput()->withErrors($e->errors());
+        }
+
+        DB::transaction(function () use ($shipment, $lines, $new, $data) {
+            $oldDmy = $shipment->shipment_date?->format('dmy');
+            $date = \Illuminate\Support\Carbon::parse($data['shipment_date']);
+            $fields = collect($data)->only(['shipment_date', 'buyer_id', 'invoice_no', 'packing_list_no', 'remarks'])->all();
+            // The numbers carry the date (SHP- / IN / PL + ddmmyy + serial): a new date gets that day's next number;
+            // other numbers (older SHP-000001, typed / Commercial Invoice ones) stay as they are.
+            if ($oldDmy && $oldDmy !== $date->format('dmy')) {
+                if (preg_match('/^SHP-' . $oldDmy . '\d{3}$/', (string) $shipment->shipment_no)) {
+                    $fields['shipment_no'] = app(\ME\SflInventory\Services\DocumentNumberService::class)->dailyDmy(InvShipment::class, 'shipment_no', config('sfl-inventory.document_prefixes.shipment', 'SHP'), $date);
+                }
+                foreach (['invoice_no' => 'IN', 'packing_list_no' => 'PL'] as $col => $prefix) {
+                    if (preg_match('/^' . $prefix . $oldDmy . '\d{3}$/', (string) ($fields[$col] ?? ''))) {
+                        $fields[$col] = $col === 'packing_list_no' && preg_match('/^IN(\d{9})$/', (string) $fields['invoice_no'], $m)
+                            ? 'PL' . $m[1] : InvShipment::nextPaperNo($col, $prefix, $date);
+                    }
+                }
+            }
+            $shipment->update($fields);
+            foreach ($lines as $id => $line) {
+                $line->update(['quantity' => $new[$id]]);
+            }
+        });
+
+        return redirect()->route('inventory.shipments.index')->with('success', "Shipment {$shipment->fresh()->shipment_no} updated.");
+    }
+
+    /** Only while no gate pass is made for it (the gate pass is what moves the stock). */
+    public function destroy(InvShipment $shipment): RedirectResponse
+    {
+        $this->authorize('inv_shipment.delete');
+        $passes = $shipment->gatePasses()->where('status', '!=', 'cancelled')->pluck('gate_pass_no');
+        if ($passes->isNotEmpty()) {
+            return back()->with('error', "Can't delete {$shipment->shipment_no}: gate pass " . $passes->implode(', ') . ' is made for it. Edit the shipment instead.');
+        }
+        DB::transaction(function () use ($shipment) {
+            $shipment->items()->delete();
+            $shipment->delete();
+        });
+
+        return back()->with('success', "Shipment {$shipment->shipment_no} deleted.");
+    }
+
+    /** item id => pcs on this shipment's gate passes (any not cancelled). */
+    private function gatePassedByItem(InvShipment $shipment): array
+    {
+        return DB::table('inv_gate_pass_items as gi')->join('inv_gate_passes as g', 'g.id', '=', 'gi.gate_pass_id')
+            ->where('g.shipment_id', $shipment->id)->whereNull('g.deleted_at')->where('g.status', '!=', 'cancelled')
+            ->groupBy('gi.item_id')->selectRaw('gi.item_id, SUM(gi.quantity) q')->pluck('q', 'item_id')->map(fn ($q) => (float) $q)->all();
+    }
+
+    /** order_po_id => "Style · Color (PO no)" of the shipment's lines. */
+    private function poLabels(InvShipment $shipment): array
+    {
+        $ids = $shipment->items->pluck('msfl_order_po_id')->filter()->unique()->values();
+        if ($ids->isEmpty() || ! class_exists(\ME\MerchandisingSfl\Models\OrderPo::class)) {
+            return [];
+        }
+
+        return \ME\MerchandisingSfl\Models\OrderPo::query()->with(['style', 'color'])->whereIn('id', $ids)->get()
+            ->mapWithKeys(fn ($po) => [$po->id => trim(($po->style->style_no ?? '') . ' · ' . ($po->color->name ?? '') . ' (' . $po->po_no . ')')])->all();
+    }
+
     public function updateStatus(Request $request, InvShipment $shipment): RedirectResponse
     {
         $this->authorize('inv_shipment.edit');

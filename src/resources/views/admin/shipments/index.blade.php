@@ -89,6 +89,14 @@
                                         @endforeach
                                     @endcan
                                     @can('inv_shipment.edit')
+                                        <a href="{{ route('inventory.shipments.edit', $shipment) }}" class="btn-custom ui-act ui-act-edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    @endcan
+                                    @can('inv_shipment.delete')
+                                        @if($shipment->gatePasses->isEmpty())
+                                            <button type="button" class="btn-custom ui-act ui-act-delete" data-toggle="modal" data-target="#deleteShpModal" data-action="{{ route('inventory.shipments.destroy', $shipment) }}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                        @endif
+                                    @endcan
+                                    @can('inv_shipment.edit')
                                         @if($shipment->status !== 'delivered')
                                             <form method="POST" action="{{ route('inventory.shipments.status', $shipment) }}" class="d-inline">
                                                 @csrf
@@ -119,6 +127,10 @@
         </div>
     </div>
 </div>
+
+@can('inv_shipment.delete')
+    @include('sfl-inventory::admin.partials.delete-confirm-modal', ['modalId' => 'deleteShpModal', 'label' => 'shipment'])
+@endcan
 
 {{-- View modals live outside the table (a <div> can't legally be a direct child of <tbody>, and a nested <table> inside it would get corrupted by the browser's table-repair parsing otherwise). --}}
 @foreach($shipments as $shipment)
